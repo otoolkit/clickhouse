@@ -29,6 +29,7 @@ cheat_list() {
 query       clickhouse-client 常用查询
 system      系统表与运行状态诊断
 ops         工具箱只读巡检命令
+backup      服务端备份与恢复演练
 related     OToolkit 生态联动
 EOF
   return 0
@@ -77,6 +78,14 @@ clickhousetoolbox users --json
 clickhousetoolbox related --json
 EOF
       ;;
+    backup)
+      cat <<'EOF'
+clickhousetoolbox backup create --disk backups --name nightly
+clickhousetoolbox backup list
+clickhousetoolbox backup verify DIR
+clickhousetoolbox restore DIR --apply --yes
+EOF
+      ;;
     related)
       cat <<'EOF'
 clickhousetoolbox related --json
@@ -84,7 +93,7 @@ clickhousetoolbox related
 EOF
       ;;
     *)
-      clickhouse_suggest_action "$__topic" query system ops related
+      clickhouse_suggest_action "$__topic" query system ops backup related
       return "$SK_USAGE"
       ;;
   esac

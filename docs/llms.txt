@@ -5,7 +5,7 @@
 ## 入口
 
 - CLI: clickhousetoolbox
-- 版本: 0.4.0（集群、配置与配额审计版）
+- 版本: 0.5.0（备份恢复与审计版）
 - 官网: https://otoolkit.github.io/toolboxes/
 - 离线使用指南: https://otoolkit.github.io/usage/
 - 离线人工使用: 直接运行 `clickhousetoolbox` 进入交互菜单；--help / doctor / cheat 离线可用，无需联网与 AI
@@ -23,6 +23,7 @@ status / databases / tables [DB] [--limit N] / storage [DB] [--limit N] / cluste
 processes [--limit N] [--full] / queries [--limit N] [--since SEC] [--full]
 slowqueries [--min-ms N] [--since SEC] [--limit N] [--full]
 merges / mutations [--limit N] [--full] / parts [DB] [--limit N] / replicas / sync / disks / users / quotas
+backup [create|list|verify DIR] [--disk NAME] [--name NAME] / restore BACKUP_DIR [--apply --yes] [--confirm-production NAME]
 related [--json]
 extend / embed / api
 
@@ -41,11 +42,12 @@ extend / embed / api
 
 ## 当前范围
 
-0.4.0 新增：cluster（集群拓扑与错误计数）、settings（配置项，模式过滤）、quotas（配额定义与适用对象）。
+0.5.0 新增：backup（服务端 BACKUP DATABASE TO Disk + manifest；create/list/verify）、restore（RESTORE DATABASE FROM Disk，默认演练；--apply --yes；生产需 --confirm-production）。
+0.4.0：cluster、settings、quotas。
 0.3.0：storage、sync、slowqueries。
 0.2.0：status、databases、tables、processes、queries、merges、mutations、parts、replicas、disks、users。
 
-安全约束：只读查询通过 clickhouse-client 执行；凭证仅保存文件引用且不进入命令行参数；库名做字符校验；--full 输出前脱敏 password/token/secret；超时由 CHTB_QUERY_TIMEOUT 控制。
+安全约束：只读查询通过 clickhouse-client 执行；凭证仅保存文件引用且不进入命令行参数；库名做字符校验；--full 输出前脱敏 password/token/secret；超时由 CHTB_QUERY_TIMEOUT 控制；备份需配置服务端 Disk（CHTB_BACKUP_DISK，默认 backups），manifest 字段做字符校验。
 
 生态联动：related --json 列出 linux/prometheus/grafana/deps 及安装状态；离线依赖见 https://github.com/otoolkit/deps/releases/tag/v0.1.0 。
 

@@ -104,3 +104,26 @@ clickhouse_identifier_ok() {
   case "${1:-}" in '' | *[!A-Za-z0-9_.-]*) return 1 ;; esac
   return 0
 }
+
+clickhouse_backup_manifest_get() {
+  local __dir=${1:-} __key=${2:-}
+  [ -r "$__dir/manifest.json" ] || return 1
+  sed -n 's/.*"'"$__key"'":"\([^"]*\)".*/\1/p' "$__dir/manifest.json" | awk 'NR==1'
+}
+
+clickhouse_backup_verify() {
+  local __dir=${1:-} __db="" __disk="" __name=""
+  if [ -z "$__dir" ] || [ ! -d "$__dir" ]; then log_error "备份目录不存在: ${__dir:-<empty>}"; return "$SK_PRECOND"; fi
+  if [ ! -r "$__dir/manifest.json" ]; then log_error "备份缺少 manifest.json: $__dir"; return "$SK_PRECOND"; fi
+  __db=$(clickhouse_backup_manifest_get "$__dir" database) || __db=""
+  __disk=$(clickhouse_backup_manifest_get "$__dir" disk) || __disk=""
+  __name=$(clickhouse_backup_manifest_get "$__dir" name) || __name=""
+  if [ -z "$__db" ] || [ -z "$__disk" ] || [ -z "$__name" ]; then
+    log_error "备份 manifest 缺少 database/disk/name: $__dir"
+    return "$SK_VERIFY"
+  fi
+  clickhouse_identifier_ok "$__db" || { log_error "备份 manifest 数据库名非法: $__db"; return "$SK_VERIFY"; }
+  case "$__disk" in '' | *[!A-Za-z0-9_.-]*) log_error "备份 manifest 磁盘名非法: $__disk"; return "$SK_VERIFY" ;; esac
+  case "$__name" in '' | *[!A-Za-z0-9_.-]*) log_error "备份 manifest 备份名非法: $__name"; return "$SK_VERIFY" ;; esac
+  return 0
+}

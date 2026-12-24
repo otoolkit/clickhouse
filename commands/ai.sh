@@ -69,6 +69,9 @@ parts 与副本	clickhousetoolbox parts analytics --json / replicas --json	part 
 集群拓扑	clickhousetoolbox cluster --json	集群 shard/replica 与错误计数
 配置查询	clickhousetoolbox settings max_threads --json	配置项与说明
 配额审计	clickhousetoolbox quotas --json	配额定义与适用对象
+服务端备份	clickhousetoolbox backup create --disk backups --name nightly	服务端 BACKUP + manifest
+备份校验	clickhousetoolbox backup verify DIR	校验 manifest 字段与名称
+恢复保护	clickhousetoolbox restore DIR --apply --yes	默认演练；生产需 --confirm-production
 离线速查	clickhousetoolbox cheat show query	输出常用 clickhouse-client 查询
 生态联动	clickhousetoolbox related --json	linux/prometheus/grafana/deps 及安装状态
 工具自检	clickhousetoolbox doctor	离线环境工具链自检

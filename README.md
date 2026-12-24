@@ -4,7 +4,7 @@
 
 离线可用、可交互、可扩展的 ClickHouse 运维工具箱。
 
-> 当前版本 **0.4.0**（集群、配置与配额审计版）：在 0.3.0 基础上新增集群拓扑查看、配置项过滤与配额定义审计。
+> 当前版本 **0.5.0**（备份恢复与审计版）：在 0.4.0 基础上新增服务端 Disk 备份、清单校验与恢复演练/生产保护。
 
 > 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · 人工使用：[离线使用指南](https://otoolkit.github.io/usage/) · 可选 AI：[AI 使用指南](https://otoolkit.github.io/ai-guide/) / [llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
 
@@ -40,6 +40,9 @@
     ./bin/clickhousetoolbox cluster --json
     ./bin/clickhousetoolbox settings max_threads --json
     ./bin/clickhousetoolbox quotas --json
+    ./bin/clickhousetoolbox backup create --disk backups --name nightly
+    ./bin/clickhousetoolbox backup verify DIR
+    ./bin/clickhousetoolbox restore DIR --apply --yes
 
     ./bin/clickhousetoolbox health --json
     ./bin/clickhousetoolbox related --json
@@ -76,6 +79,8 @@
 | `quotas [-i NAME] [--json]` | 查看配额定义与适用对象 |
 | `disks [-i NAME] [--json]` | 查看 ClickHouse 磁盘空间使用情况 |
 | `users [-i NAME] [--json]` | 查看用户、角色与存储后端（不读取认证字段） |
+| `backup [create\|list\|verify DIR] [--disk NAME] [--name NAME]` | 服务端 Disk 备份（manifest 记录 disk/name） |
+| `restore BACKUP_DIR [--apply --yes]` | 服务端恢复演练/落盘（生产需 --confirm-production NAME） |
 | `related [--json]` | OToolkit 生态相关工具箱与联动提示 |
 | `extend` | 扩展管理（list/path/new/doc） |
 | `embed` | 嵌出基础库到其他工程（to DIR / api） |
@@ -83,10 +88,11 @@
 
 ## 安全约定
 
-- 当前版本领域能力全部为只读查询；连接通过客户端，超时由 `CHTB_QUERY_TIMEOUT` 控制。
+- 当前版本领域能力以只读查询为主，备份/恢复需显式参数与生产确认；连接通过客户端，超时由 `CHTB_QUERY_TIMEOUT` 控制。
 - 客户端默认 `clickhouse-client`；查找顺序：`$OTOOLKIT_DEPS_DIR/bin` → `$HOME/deps/bin` → `CHTB_DEPS_DIR/bin` → `PATH`。
 - 凭证不进入命令行参数、日志或报告；实例配置仅保存凭证文件引用，执行前检查凭证文件可读性。
 - 库名做字符校验；`processes` / `queries` / `slowqueries` / `mutations` 默认不输出 SQL/命令，`--full` 输出前脱敏 password/token/secret。
+- 备份依赖服务端已配置 Disk（`CHTB_BACKUP_DISK`，默认 `backups`），manifest 记录 database/disk/name；恢复默认演练，生产实例需 `--confirm-production`。
 - `--json` 输出为单行合法 JSON；stdout 只输出数据，日志走 stderr。
 
 ## 典型使用场景
@@ -96,7 +102,8 @@
 3. 慢查询与运行查询：`processes --full --json`、`queries --since 3600 --full --json` 与 `slowqueries --min-ms 1000 --full --json` 脱敏查看 SQL。
 4. 合并/变更/part：`merges --json`、`mutations --full --json`、`parts analytics --json`。
 5. 安全与配置审计：`users --json` 查看用户、角色与存储后端，`settings max_threads --json` 查看配置，`quotas --json` 查看配额定义。
-6. 离线与 AI：`ai commands` / `ai recipes` / `llms` / `cheat`，或直接运行 `clickhousetoolbox` 进入交互菜单。
+6. 备份恢复：`backup create --disk backups --name nightly` → `backup verify DIR` → `restore DIR --apply --yes`（生产实例需 `--confirm-production`）。
+7. 离线与 AI：`ai commands` / `ai recipes` / `llms` / `cheat`，或直接运行 `clickhousetoolbox` 进入交互菜单。
 
 ## 实例配置
 

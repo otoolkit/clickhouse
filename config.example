@@ -9,11 +9,14 @@
 
 # ---- 客户端 ----
 # CHTB_CLIENT=clickhouse-client
+# CHTB_BACKUP_DISK=backups
 # CHTB_DEPS_DIR=
 
 # ---- 连接 ----
 # CHTB_CONNECT_TIMEOUT=5
 # CHTB_QUERY_TIMEOUT=15
+# CHTB_BACKUP_TIMEOUT=3600
+# CHTB_RESTORE_TIMEOUT=3600
 
 # ---- 操作留痕 ----
 # CHTB_LOG_KEEP_DAYS=30
