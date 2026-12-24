@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+#
+# cheat 子命令：离线命令速查。动作：list（默认）| show TOPIC
+
+cmd_cheat() {
+  local __action=""
+  cli_opt_init
+  cli_opts "$@" || return $?
+  __action=${SK_OPTS_LEFT[0]:-list}
+  case "$__action" in
+    list) cheat_list ;;
+    show)
+      if [ -z "${SK_OPTS_LEFT[1]:-}" ]; then
+        log_error "用法: clickhousetoolbox cheat show <topic>"
+        return "$SK_USAGE"
+      fi
+      cheat_show "${SK_OPTS_LEFT[1]}"
+      ;;
+    *)
+      clickhouse_suggest_action "$__action" list show
+      return "$SK_USAGE"
+      ;;
+  esac
+  return $?
+}
+
+cheat_list() {
+  cat <<'EOF'
+query       clickhouse-client 常用查询
+system      系统表与运行状态诊断
+ops         工具箱只读巡检命令
+related     OToolkit 生态联动
+EOF
+  return 0
+}
+
+cheat_show() {
+  local __topic=${1:-}
+  case "$__topic" in
+    query)
+      cat <<'EOF'
+clickhouse-client --host 127.0.0.1 --port 8123 --query "SELECT 1"
+clickhouse-client --host 127.0.0.1 --port 8123 --query "SELECT version()"
+SHOW DATABASES
+SHOW TABLES FROM default
+SELECT count() FROM system.tables
+EOF
+      ;;
+    system)
+      cat <<'EOF'
+SELECT query, elapsed FROM system.processes ORDER BY elapsed DESC LIMIT 10
+SELECT * FROM system.replicas
+SELECT * FROM system.disks
+SELECT * FROM system.parts WHERE active
+SELECT * FROM system.query_log ORDER BY event_time DESC LIMIT 10
+EOF
+      ;;
+    ops)
+      cat <<'EOF'
+clickhousetoolbox info
+clickhousetoolbox instance list
+clickhousetoolbox ping -i demo
+clickhousetoolbox health --json
+clickhousetoolbox related --json
+EOF
+      ;;
+    related)
+      cat <<'EOF'
+clickhousetoolbox related --json
+clickhousetoolbox related
+EOF
+      ;;
+    *)
+      clickhouse_suggest_action "$__topic" query system ops related
+      return "$SK_USAGE"
+      ;;
+  esac
+  return 0
+}
+
+chtb_cmd cheat "离线命令速查" "cheat [list|show TOPIC]" \
+  --group "收集与工具" --risk low

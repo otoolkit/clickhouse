@@ -1,0 +1,45 @@
+# ClickHouseToolbox (clickhousetoolbox) — AI 参考
+
+离线可用、可交互、可扩展的 ClickHouse 运维工具箱。
+
+## 入口
+
+- CLI: clickhousetoolbox
+- 版本: 0.1.0（骨架版）
+- 官网: https://otoolkit.github.io/toolboxes/
+- 离线使用指南: https://otoolkit.github.io/usage/
+- 离线人工使用: 直接运行 `clickhousetoolbox` 进入交互菜单；--help / doctor / cheat 离线可用，无需联网与 AI
+- AI 使用指南（可选）: https://otoolkit.github.io/ai-guide/
+- 站点总览: https://otoolkit.github.io/llms.txt
+- 公开 API: clickhouse_* / chtb_*；配置键前缀: CHTB_*
+- 基础层入口: lib/bootstrap.sh
+
+## 命令
+
+version / doctor / llms / ai [guide|commands|recipes] / cheat [list|show TOPIC]
+instance [list|path|show NAME|add NAME|use NAME|current|remove NAME --yes|validate [NAME]]
+info [-i NAME] / ping [-i NAME] / health [scope] [--json]
+related [--json]
+extend / embed / api
+
+## 用法约定
+
+- stdout 只输出数据，日志与进度在 stderr。
+- health --json 输出单行合法 JSON；退出码 1 表示有 FAIL 项。
+- 凭证不得进入命令行参数、日志、报告；实例配置只存凭证文件引用。
+- 实例配置位于 ~/.clickhousetoolbox/instances/<name>.conf（KEY=VALUE，不 source）。
+- 客户端默认 clickhouse-client，查找顺序：OTOOLKIT_DEPS_DIR/bin → $HOME/deps/bin → CHTB_DEPS_DIR/bin → PATH。
+
+## 退出码
+
+0 成功；1 一般错误/巡检 FAIL；2 用法错；3 前置不满足；4 网络失败；5 校验失败。
+
+## 当前范围
+
+0.1.0 骨架：公共层、实例配置、info/ping/health、clickhouse-client 客户端发现与连通性探测（凭证文件仅做可读性检查，不传明文）、related 生态联动、速查/AI/扩展/嵌入。
+
+安全约束：凭证仅保存文件引用，连通性探测前检查可读性且不读取口令内容；超时由 CHTB_CONNECT_TIMEOUT 控制。
+
+生态联动：related --json 列出 linux/prometheus/grafana/deps 及安装状态；离线依赖见 https://github.com/otoolkit/deps/releases/tag/v0.1.0 。
+
+后续规划：只读查询与诊断命令、备份恢复、审计与安全能力。
