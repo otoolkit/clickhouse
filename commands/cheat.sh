@@ -56,6 +56,9 @@ clickhousetoolbox mutations --json
 clickhousetoolbox parts analytics --json
 clickhousetoolbox replicas --json
 clickhousetoolbox disks --json
+clickhousetoolbox storage analytics --json
+clickhousetoolbox sync --json
+clickhousetoolbox slowqueries --min-ms 1000 --json
 EOF
       ;;
     ops)
@@ -66,6 +69,7 @@ clickhousetoolbox ping -i demo
 clickhousetoolbox health --json
 clickhousetoolbox databases --json
 clickhousetoolbox tables analytics --json
+clickhousetoolbox storage analytics --json
 clickhousetoolbox users --json
 clickhousetoolbox related --json
 EOF

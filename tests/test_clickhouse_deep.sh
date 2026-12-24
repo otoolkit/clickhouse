@@ -30,6 +30,9 @@ case "$sql" in
   *"FROM system.tables"*)
     printf 'analytics\torders\tMergeTree\t5000000\t1073741824\nanalytics\tevents\tMergeTree\t100000\t1048576\n'
     ;;
+  *"data_uncompressed_bytes"*)
+    printf 'analytics\torders\t1073741824\t2147483648\t2.00\t5000000\t4\nanalytics\tevents\t1048576\t2097152\t2.00\t100000\t2\n'
+    ;;
   *"FROM system.processes"*)
     case "$sql" in
       *substring*)
@@ -37,6 +40,16 @@ case "$sql" in
         ;;
       *)
         printf 'qid1\tmonitor\t3.25\t1048576\n'
+        ;;
+    esac
+    ;;
+  *"query_duration_ms >="*)
+    case "$sql" in
+      *substring*)
+        printf '2026-12-24 10:00:00\tQueryFinish\t2000\t10000\t1048576\tINSERT INTO events VALUES (token='"'"'tok123'"'"')\n'
+        ;;
+      *)
+        printf '2026-12-24 10:00:00\tQueryFinish\t2000\t10000\t1048576\n'
         ;;
     esac
     ;;
@@ -65,6 +78,9 @@ case "$sql" in
     ;;
   *"FROM system.parts"*)
     printf 'analytics\torders\t4\t5000000\t1073741824\n'
+    ;;
+  *replica_name*)
+    printf 'analytics\torders\treplica1\t0\t0\t0\t0\t0\t0\t0\t2\t2\n'
     ;;
   *"FROM system.replicas"*)
     printf 'analytics\torders\t0\t0\t0\t2\t2\n'
@@ -133,6 +149,26 @@ assert_not_contains "$out" 'supersecret' "mutations no secret"
 out=$("$ENTRY" parts analytics --json 2>/dev/null)
 assert_contains "$out" '"active_parts":"4"' "parts count"
 assert_contains "$out" '"rows":"5000000"' "parts rows"
+
+out=$("$ENTRY" storage analytics --json 2>/dev/null)
+assert_contains "$out" '"disk_bytes":"1073741824"' "storage disk bytes"
+assert_contains "$out" '"compression_ratio":"2.00"' "storage compression ratio"
+assert_contains "$out" '"parts":"4"' "storage parts"
+assert_exit_code 2 "$ENTRY" storage 'bad;name'
+
+out=$("$ENTRY" sync --json 2>/dev/null)
+assert_contains "$out" '"replica_name":"replica1"' "sync replica name"
+assert_contains "$out" '"relative_delay":"0"' "sync relative delay"
+assert_contains "$out" '"total_replicas":"2"' "sync total replicas"
+
+out=$("$ENTRY" slowqueries --json 2>/dev/null)
+assert_contains "$out" '"duration_ms":"2000"' "slowqueries duration"
+assert_not_contains "$out" '"query"' "slowqueries default omits query"
+out=$("$ENTRY" slowqueries --full --json 2>/dev/null)
+assert_contains "$out" "token='?'" "slowqueries redacts token"
+assert_not_contains "$out" 'tok123' "slowqueries no token"
+assert_exit_code 2 "$ENTRY" slowqueries --min-ms abc
+assert_exit_code 2 "$ENTRY" slowqueries --since abc
 
 out=$("$ENTRY" replicas --json 2>/dev/null)
 assert_contains "$out" '"active_replicas":"2"' "replicas active"

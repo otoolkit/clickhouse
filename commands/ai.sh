@@ -63,6 +63,9 @@ ai_recipes() {
 合并与变更	clickhousetoolbox merges --json / mutations --full --json	merge 与 mutation 状态
 parts 与副本	clickhousetoolbox parts analytics --json / replicas --json	part 聚合与副本延迟
 磁盘与用户	clickhousetoolbox disks --json / users --json	磁盘使用与用户角色审计
+存储占用	clickhousetoolbox storage analytics --json	表磁盘占用、未压缩大小与压缩比
+同步状态	clickhousetoolbox sync --json	副本队列、延迟、future parts 与只读状态
+慢查询	clickhousetoolbox slowqueries --min-ms 1000 --json	--full 脱敏展示 SQL
 离线速查	clickhousetoolbox cheat show query	输出常用 clickhouse-client 查询
 生态联动	clickhousetoolbox related --json	linux/prometheus/grafana/deps 及安装状态
 工具自检	clickhousetoolbox doctor	离线环境工具链自检
