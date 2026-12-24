@@ -4,7 +4,7 @@
 
 离线可用、可交互、可扩展的 ClickHouse 运维工具箱。
 
-> 当前版本 **0.3.0**（深度诊断、存储与慢查询版）：在 0.2.0 只读诊断基础上新增表存储压缩汇总、副本同步详情与慢查询筛选能力。
+> 当前版本 **0.4.0**（集群、配置与配额审计版）：在 0.3.0 基础上新增集群拓扑查看、配置项过滤与配额定义审计。
 
 > 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · 人工使用：[离线使用指南](https://otoolkit.github.io/usage/) · 可选 AI：[AI 使用指南](https://otoolkit.github.io/ai-guide/) / [llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
 
@@ -37,6 +37,9 @@
     ./bin/clickhousetoolbox storage analytics --json
     ./bin/clickhousetoolbox sync --json
     ./bin/clickhousetoolbox slowqueries --min-ms 1000 --json
+    ./bin/clickhousetoolbox cluster --json
+    ./bin/clickhousetoolbox settings max_threads --json
+    ./bin/clickhousetoolbox quotas --json
 
     ./bin/clickhousetoolbox health --json
     ./bin/clickhousetoolbox related --json
@@ -60,6 +63,7 @@
 | `databases [-i NAME] [--json]` | 列出数据库、表数量、行数与磁盘占用 |
 | `tables [DB] [--limit N] [--json]` | 列出表、引擎、行数与大小 |
 | `storage [DB] [--limit N] [--json]` | 按表汇总磁盘占用、未压缩大小、压缩比与 part 数 |
+| `cluster [-i NAME] [--json]` | 查看集群拓扑与节点错误计数 |
 | `processes [--limit N] [--full] [--json]` | 查看运行中查询（--full 脱敏展示 SQL） |
 | `queries [--limit N] [--since SEC] [--full] [--json]` | 查看 query_log（--full 脱敏展示 SQL） |
 | `slowqueries [--min-ms N] [--since SEC] [--limit N] [--full] [--json]` | 按耗时筛选 query_log 慢查询（--full 脱敏） |
@@ -68,6 +72,8 @@
 | `parts [DB] [--limit N] [--json]` | 按表汇总活跃 part 数量、行数与磁盘占用 |
 | `replicas [-i NAME] [--json]` | 查看 ReplicatedMergeTree 副本同步状态 |
 | `sync [-i NAME] [--json]` | 查看表副本同步队列、延迟、future parts 与只读状态 |
+| `settings [PATTERN] [--limit N] [--json]` | 查看配置项与说明（模式过滤） |
+| `quotas [-i NAME] [--json]` | 查看配额定义与适用对象 |
 | `disks [-i NAME] [--json]` | 查看 ClickHouse 磁盘空间使用情况 |
 | `users [-i NAME] [--json]` | 查看用户、角色与存储后端（不读取认证字段） |
 | `related [--json]` | OToolkit 生态相关工具箱与联动提示 |
@@ -85,11 +91,11 @@
 
 ## 典型使用场景
 
-1. 实例体检：`status --json` + `disks --json` + `replicas --json` + `sync --json` 了解版本、活动查询、磁盘、副本延迟与同步详情。
+1. 实例体检：`status --json` + `disks --json` + `replicas --json` + `sync --json` + `cluster --json` 了解版本、活动查询、磁盘、副本延迟、同步详情与集群拓扑。
 2. 容量盘点：`databases --json`、`tables analytics --json` 与 `storage analytics --json` 定位大库、大表、压缩比与 part 占用。
 3. 慢查询与运行查询：`processes --full --json`、`queries --since 3600 --full --json` 与 `slowqueries --min-ms 1000 --full --json` 脱敏查看 SQL。
 4. 合并/变更/part：`merges --json`、`mutations --full --json`、`parts analytics --json`。
-5. 安全审计：`users --json` 查看用户、角色与存储后端，不读取认证字段。
+5. 安全与配置审计：`users --json` 查看用户、角色与存储后端，`settings max_threads --json` 查看配置，`quotas --json` 查看配额定义。
 6. 离线与 AI：`ai commands` / `ai recipes` / `llms` / `cheat`，或直接运行 `clickhousetoolbox` 进入交互菜单。
 
 ## 实例配置

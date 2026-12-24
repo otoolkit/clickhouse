@@ -59,6 +59,9 @@ clickhousetoolbox disks --json
 clickhousetoolbox storage analytics --json
 clickhousetoolbox sync --json
 clickhousetoolbox slowqueries --min-ms 1000 --json
+clickhousetoolbox cluster --json
+clickhousetoolbox settings max_threads --json
+clickhousetoolbox quotas --json
 EOF
       ;;
     ops)

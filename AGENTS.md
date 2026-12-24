@@ -38,7 +38,7 @@ ShellKit 工程：库在 `vendor/shellkit/`，随工程走，不改全局环境�
 - 领域查询统一走 `clickhouse_instance_load` + `clickhouse_query`；标识符先校验，--full 输出先脱敏。
 - Bash 3.2：禁 `declare -A` / `local -n` / `mapfile` / `${v^^}` / `[[ -v ]]`；
   空数组写 `${arr[@]+"${arr[@]}"}`；管道中不用 `head` / `grep -q`。
-- 当前 v0.3.0：只读诊断与审计 + 存储/同步/慢查询（storage/sync/slowqueries）。
+- 当前 v0.4.0：只读诊断与审计 + 存储/同步/慢查询 + 集群/配置/配额（cluster/settings/quotas）。
 
 ## 交付前自检
 
@@ -55,6 +55,6 @@ ShellKit 工程：库在 `vendor/shellkit/`，随工程走，不改全局环境�
 
 ## 当前范围
 
-已实现：公共层、实例配置、info/ping/health、clickhouse-client 客户端发现与连通性探测、只读深度诊断与审计（14 个领域命令）、存储/同步/慢查询、related 生态联动、速查/AI/扩展/嵌入。
+已实现：公共层、实例配置、info/ping/health、clickhouse-client 客户端发现与连通性探测、只读深度诊断与审计（17 个领域命令）、存储/同步/慢查询、集群/配置/配额、related 生态联动、速查/AI/扩展/嵌入。
 
 后续迭代：备份恢复、配额审计与集群变更操作。

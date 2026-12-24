@@ -24,6 +24,15 @@ case "$sql" in
   *"SELECT version()"*)
     printf 'ClickHouse 25.8.1.1\t12345\tmonitor\tanalytics\t3\t2\n'
     ;;
+  *"FROM system.clusters"*)
+    printf 'prod\t1\t1\tnode1\t9000\t1\t0\nprod\t2\t1\tnode2\t9000\t0\t0\n'
+    ;;
+  *"FROM system.settings"*)
+    printf 'max_threads\t8\t1\tMaximum number of threads\nmax_memory_usage\t0\t0\tMaximum memory\n'
+    ;;
+  *"FROM system.quotas"*)
+    printf 'default\tlocal directory\t1\t[3600]\nreadonly\tlocal directory\t0\t[3600]\n'
+    ;;
   *"FROM system.databases"*)
     printf 'analytics\t12\t5000000\t1073741824\ndefault\t3\t100\t4096\n'
     ;;
@@ -118,6 +127,21 @@ out=$("$ENTRY" tables analytics --json 2>/dev/null)
 assert_contains "$out" '"name":"orders"' "tables name"
 assert_contains "$out" '"engine":"MergeTree"' "tables engine"
 assert_exit_code 2 "$ENTRY" tables 'bad;name'
+
+out=$("$ENTRY" cluster --json 2>/dev/null)
+assert_contains "$out" '"cluster":"prod"' "cluster name"
+assert_contains "$out" '"host_name":"node2"' "cluster host"
+assert_contains "$out" '"errors_count":"0"' "cluster errors"
+
+out=$("$ENTRY" settings max_threads --json 2>/dev/null)
+assert_contains "$out" '"name":"max_threads"' "settings name"
+assert_contains "$out" '"value":"8"' "settings value"
+assert_exit_code 2 "$ENTRY" settings 'bad;name'
+
+out=$("$ENTRY" quotas --json 2>/dev/null)
+assert_contains "$out" '"name":"readonly"' "quotas name"
+assert_contains "$out" '"apply_to_all":"0"' "quotas apply"
+assert_contains "$out" '"durations":"[3600]"' "quotas durations"
 
 out=$("$ENTRY" processes --json 2>/dev/null)
 assert_contains "$out" '"query_id":"qid1"' "processes query_id"

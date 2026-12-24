@@ -66,6 +66,9 @@ parts 与副本	clickhousetoolbox parts analytics --json / replicas --json	part 
 存储占用	clickhousetoolbox storage analytics --json	表磁盘占用、未压缩大小与压缩比
 同步状态	clickhousetoolbox sync --json	副本队列、延迟、future parts 与只读状态
 慢查询	clickhousetoolbox slowqueries --min-ms 1000 --json	--full 脱敏展示 SQL
+集群拓扑	clickhousetoolbox cluster --json	集群 shard/replica 与错误计数
+配置查询	clickhousetoolbox settings max_threads --json	配置项与说明
+配额审计	clickhousetoolbox quotas --json	配额定义与适用对象
 离线速查	clickhousetoolbox cheat show query	输出常用 clickhouse-client 查询
 生态联动	clickhousetoolbox related --json	linux/prometheus/grafana/deps 及安装状态
 工具自检	clickhousetoolbox doctor	离线环境工具链自检
