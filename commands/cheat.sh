@@ -48,11 +48,14 @@ EOF
       ;;
     system)
       cat <<'EOF'
-SELECT query, elapsed FROM system.processes ORDER BY elapsed DESC LIMIT 10
-SELECT * FROM system.replicas
-SELECT * FROM system.disks
-SELECT * FROM system.parts WHERE active
-SELECT * FROM system.query_log ORDER BY event_time DESC LIMIT 10
+clickhousetoolbox status --json
+clickhousetoolbox processes --json
+clickhousetoolbox queries --since 3600 --json
+clickhousetoolbox merges --json
+clickhousetoolbox mutations --json
+clickhousetoolbox parts analytics --json
+clickhousetoolbox replicas --json
+clickhousetoolbox disks --json
 EOF
       ;;
     ops)
@@ -61,6 +64,9 @@ clickhousetoolbox info
 clickhousetoolbox instance list
 clickhousetoolbox ping -i demo
 clickhousetoolbox health --json
+clickhousetoolbox databases --json
+clickhousetoolbox tables analytics --json
+clickhousetoolbox users --json
 clickhousetoolbox related --json
 EOF
       ;;

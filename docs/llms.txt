@@ -5,7 +5,7 @@
 ## 入口
 
 - CLI: clickhousetoolbox
-- 版本: 0.1.0（骨架版）
+- 版本: 0.2.0（深度诊断与审计版）
 - 官网: https://otoolkit.github.io/toolboxes/
 - 离线使用指南: https://otoolkit.github.io/usage/
 - 离线人工使用: 直接运行 `clickhousetoolbox` 进入交互菜单；--help / doctor / cheat 离线可用，无需联网与 AI
@@ -19,12 +19,16 @@
 version / doctor / llms / ai [guide|commands|recipes] / cheat [list|show TOPIC]
 instance [list|path|show NAME|add NAME|use NAME|current|remove NAME --yes|validate [NAME]]
 info [-i NAME] / ping [-i NAME] / health [scope] [--json]
+status / databases / tables [DB] [--limit N] / processes [--limit N] [--full]
+queries [--limit N] [--since SEC] [--full] / merges / mutations [--limit N] [--full]
+parts [DB] [--limit N] / replicas / disks / users
 related [--json]
 extend / embed / api
 
 ## 用法约定
 
 - stdout 只输出数据，日志与进度在 stderr。
+- 所有领域命令只读，均支持 -i INSTANCE 与 --json。
 - health --json 输出单行合法 JSON；退出码 1 表示有 FAIL 项。
 - 凭证不得进入命令行参数、日志、报告；实例配置只存凭证文件引用。
 - 实例配置位于 ~/.clickhousetoolbox/instances/<name>.conf（KEY=VALUE，不 source）。
@@ -36,10 +40,10 @@ extend / embed / api
 
 ## 当前范围
 
-0.1.0 骨架：公共层、实例配置、info/ping/health、clickhouse-client 客户端发现与连通性探测（凭证文件仅做可读性检查，不传明文）、related 生态联动、速查/AI/扩展/嵌入。
+0.2.0 新增只读诊断与审计：status（版本/运行时长/活动查询）、databases（库规模）、tables（表规模）、processes（运行查询，--full 脱敏 SQL）、queries（query_log，--full 脱敏）、merges、mutations（--full 脱敏命令与失败原因）、parts（按表聚合）、replicas（副本队列与延迟）、disks（空间）、users（用户/角色，不读认证字段）。
 
-安全约束：凭证仅保存文件引用，连通性探测前检查可读性且不读取口令内容；超时由 CHTB_CONNECT_TIMEOUT 控制。
+安全约束：只读查询通过 clickhouse-client 执行；凭证仅保存文件引用且不进入命令行参数；库名做字符校验；--full 输出前脱敏 password/token/secret；超时由 CHTB_QUERY_TIMEOUT 控制。
 
 生态联动：related --json 列出 linux/prometheus/grafana/deps 及安装状态；离线依赖见 https://github.com/otoolkit/deps/releases/tag/v0.1.0 。
 
-后续规划：只读查询与诊断命令、备份恢复、审计与安全能力。
+后续规划：备份恢复、配额审计与集群变更操作。

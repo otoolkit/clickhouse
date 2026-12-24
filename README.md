@@ -4,7 +4,7 @@
 
 离线可用、可交互、可扩展的 ClickHouse 运维工具箱。
 
-> 当前版本 **0.1.0**（骨架版）：提供统一工程底座、实例配置、基础巡检、客户端探测与 OToolkit 生态联动；领域查询与备份能力将在后续版本迭代。
+> 当前版本 **0.2.0**（深度诊断与审计版）：在骨架底座上新增只读状态、库表、运行查询、query_log、merge/mutation、parts、副本、磁盘与用户审计能力。
 
 > 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · 人工使用：[离线使用指南](https://otoolkit.github.io/usage/) · 可选 AI：[AI 使用指南](https://otoolkit.github.io/ai-guide/) / [llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
 
@@ -22,6 +22,18 @@
     ./bin/clickhousetoolbox instance validate demo
     ./bin/clickhousetoolbox info
     ./bin/clickhousetoolbox ping
+
+    ./bin/clickhousetoolbox status --json
+    ./bin/clickhousetoolbox databases --json
+    ./bin/clickhousetoolbox tables analytics --json
+    ./bin/clickhousetoolbox processes --json
+    ./bin/clickhousetoolbox queries --since 3600 --json
+    ./bin/clickhousetoolbox merges --json
+    ./bin/clickhousetoolbox mutations --json
+    ./bin/clickhousetoolbox parts analytics --json
+    ./bin/clickhousetoolbox replicas --json
+    ./bin/clickhousetoolbox disks --json
+    ./bin/clickhousetoolbox users --json
 
     ./bin/clickhousetoolbox health --json
     ./bin/clickhousetoolbox related --json
@@ -41,6 +53,17 @@
 | `info [-i NAME]` | 工具箱与实例概况（只读） |
 | `ping [-i NAME]` | 实例连通性/可用性探测 |
 | `health [scope] [--json]` | 基础健康巡检（退出码 1 表示有 FAIL） |
+| `status [-i NAME] [--json]` | 实例基础状态（版本、运行时长、活动查询与副本数） |
+| `databases [-i NAME] [--json]` | 列出数据库、表数量、行数与磁盘占用 |
+| `tables [DB] [--limit N] [--json]` | 列出表、引擎、行数与大小 |
+| `processes [--limit N] [--full] [--json]` | 查看运行中查询（--full 脱敏展示 SQL） |
+| `queries [--limit N] [--since SEC] [--full] [--json]` | 查看 query_log（--full 脱敏展示 SQL） |
+| `merges [-i NAME] [--json]` | 查看正在执行的 merge |
+| `mutations [--limit N] [--full] [--json]` | 查看未完成 mutation（--full 脱敏命令与失败原因） |
+| `parts [DB] [--limit N] [--json]` | 按表汇总活跃 part 数量、行数与磁盘占用 |
+| `replicas [-i NAME] [--json]` | 查看 ReplicatedMergeTree 副本同步状态 |
+| `disks [-i NAME] [--json]` | 查看 ClickHouse 磁盘空间使用情况 |
+| `users [-i NAME] [--json]` | 查看用户、角色与存储后端（不读取认证字段） |
 | `related [--json]` | OToolkit 生态相关工具箱与联动提示 |
 | `extend` | 扩展管理（list/path/new/doc） |
 | `embed` | 嵌出基础库到其他工程（to DIR / api） |
@@ -48,18 +71,20 @@
 
 ## 安全约定
 
-- 当前为只读骨架：仅做实例配置、客户端探测与连通性检查。
+- 当前版本领域能力全部为只读查询；连接通过客户端，超时由 `CHTB_QUERY_TIMEOUT` 控制。
 - 客户端默认 `clickhouse-client`；查找顺序：`$OTOOLKIT_DEPS_DIR/bin` → `$HOME/deps/bin` → `CHTB_DEPS_DIR/bin` → `PATH`。
-- 凭证不进入命令行参数、日志或报告；实例配置仅保存凭证文件引用，连通性探测前检查凭证文件可读性，不读取口令内容。
+- 凭证不进入命令行参数、日志或报告；实例配置仅保存凭证文件引用，执行前检查凭证文件可读性。
+- 库名做字符校验；查询与失败原因默认不输出，`--full` 输出前脱敏 password/token/secret。
 - `--json` 输出为单行合法 JSON；stdout 只输出数据，日志走 stderr。
 
 ## 典型使用场景
 
-1. 新环境自检：`doctor`、`version`、`info` 快速确认工具链与客户端状态。
-2. 实例纳管：`instance add` → `instance use` → `instance validate`。
-3. 连通性验证：`ping -i NAME`（缺少客户端返回 3，连接失败返回 4）。
-4. 生态联动：`related --json` 查看 linux/prometheus/grafana/deps 安装状态。
-5. 离线与 AI：`ai commands` / `ai recipes` / `llms` / `cheat`，或直接运行 `clickhousetoolbox` 进入交互菜单。
+1. 实例体检：`status --json` + `disks --json` + `replicas --json` 了解版本、活动查询、磁盘与副本延迟。
+2. 容量盘点：`databases --json` 与 `tables analytics --json` 定位大库与大表。
+3. 慢查询与运行查询：`processes --full --json` 与 `queries --since 3600 --full --json` 脱敏查看 SQL。
+4. 合并/变更/part：`merges --json`、`mutations --full --json`、`parts analytics --json`。
+5. 安全审计：`users --json` 查看用户、角色与存储后端，不读取认证字段。
+6. 离线与 AI：`ai commands` / `ai recipes` / `llms` / `cheat`，或直接运行 `clickhousetoolbox` 进入交互菜单。
 
 ## 实例配置
 
@@ -71,7 +96,7 @@
     CHTB_HOST=10.10.20.11
     CHTB_PORT=8123
     CHTB_USER=clickhouse_monitor
-    CHTB_DATABASE=default
+    CHTB_DATABASE=analytics
     CHTB_CREDENTIAL_FILE=/etc/clickhousetoolbox/credentials/clickhouse
     CHTB_TLS_MODE=prefer
 
@@ -82,6 +107,7 @@
     bin/clickhousetoolbox          入口
     lib/bootstrap.sh       基础层入口（embed / use_toolbox 引用这一层）
     lib/clickhouse.sh      领域 API（clickhouse_* 与客户端探测）
+    lib/clickhouse_query.sh 领域查询辅助层（clickhouse-client 执行/TSV→JSON/脱敏）
     lib/registry.sh        命令元数据（chtb_cmd）
     lib/app.sh             应用装配层
     lib/interactive.sh     交互菜单 + REPL

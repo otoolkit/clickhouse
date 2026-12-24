@@ -28,6 +28,7 @@ if ! load_shellkit "$CHTB_ROOT" "$CHTB_HOME"; then
 fi
 
 . "$CHTB_ROOT/lib/clickhouse.sh"
+. "$CHTB_ROOT/lib/clickhouse_query.sh"
 . "$CHTB_ROOT/lib/registry.sh"
 
 if ! declare -F _t >/dev/null 2>&1; then

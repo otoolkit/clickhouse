@@ -56,6 +56,13 @@ ai_recipes() {
 注册实例	clickhousetoolbox instance add prod-clickhouse --host 10.0.0.31 --port 8123	文件写入 ~/.clickhousetoolbox/instances
 连通性探测	clickhousetoolbox ping -i prod-clickhouse	缺少客户端或实例返回 3
 实例校验	clickhousetoolbox instance validate prod-clickhouse	检查必填字段与端口
+实例状态	clickhousetoolbox status --json	版本、运行时长、活动查询与副本数
+库表概览	clickhousetoolbox databases --json / tables analytics --json	库与表规模
+运行查询	clickhousetoolbox processes --json / processes --full --json	--full 脱敏展示 SQL
+查询日志	clickhousetoolbox queries --since 3600 --json	--full 脱敏展示查询文本
+合并与变更	clickhousetoolbox merges --json / mutations --full --json	merge 与 mutation 状态
+parts 与副本	clickhousetoolbox parts analytics --json / replicas --json	part 聚合与副本延迟
+磁盘与用户	clickhousetoolbox disks --json / users --json	磁盘使用与用户角色审计
 离线速查	clickhousetoolbox cheat show query	输出常用 clickhouse-client 查询
 生态联动	clickhousetoolbox related --json	linux/prometheus/grafana/deps 及安装状态
 工具自检	clickhousetoolbox doctor	离线环境工具链自检

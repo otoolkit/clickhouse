@@ -13,6 +13,7 @@
 
 # ---- 连接 ----
 # CHTB_CONNECT_TIMEOUT=5
+# CHTB_QUERY_TIMEOUT=15
 
 # ---- 操作留痕 ----
 # CHTB_LOG_KEEP_DAYS=30

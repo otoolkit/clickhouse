@@ -63,7 +63,7 @@ embed_to() {
 
   # 1. 基础层源码
   fs_ensure_dir "$__target/lib" 755 || return "$SK_ERR"
-  for __f in bootstrap.sh find_shellkit.sh clickhouse.sh registry.sh; do
+  for __f in bootstrap.sh find_shellkit.sh clickhouse.sh clickhouse_query.sh registry.sh; do
     __src="$CHTB_HOME/lib/$__f"
     if [ ! -f "$__src" ]; then
       log_error "缺源文件: $__src"
@@ -181,6 +181,12 @@ shellkit 只用调用方已加载的那一份，目标自带的 vendor/shellkit 
 | \`clickhouse_human_size BYTES\` | 人类可读大小 |
 | \`clickhouse_percent_used MOUNT\` | 磁盘已用百分比 |
 | \`clickhouse_load_avg OUTVAR\` | 1/5/15 分钟负载 |
+| \`clickhouse_which TOOL\` | 按 deps 顺序查找客户端 |
+| \`clickhouse_client_bin\` | 当前客户端路径/名称 |
+| \`clickhouse_instance_load [NAME]\` | 装载实例到 CHTB_I_* |
+| \`clickhouse_query SQL\` | 通过客户端执行只读 SQL |
+| \`clickhouse_redact_text\` | 脱敏口令/Token/密钥 |
+| \`clickhouse_tsv_lines_to_json HEADER...\` | TSV 转 JSON 数组 |
 
 ## 退出码（全工具箱统一）
 

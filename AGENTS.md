@@ -8,6 +8,7 @@ ShellKit 工程：库在 `vendor/shellkit/`，随工程走，不改全局环境�
     lib/bootstrap.sh       基础层入口（给别人引用的就是这层）
     lib/find_shellkit.sh   ShellKit 查找与加载（进程内只载一次）
     lib/clickhouse.sh      ClickHouse 领域 API（clickhouse_* 与客户端探测）
+    lib/clickhouse_query.sh ClickHouse 领域辅助层（clickhouse-client 查询/TSV→JSON/脱敏）
     lib/registry.sh        命令元数据（chtb_cmd）
     lib/app.sh             装配层：配置 + 加载 commands/*.sh + ext/ 发现
     lib/interactive.sh     交互前端（菜单 + REPL）
@@ -34,9 +35,10 @@ ShellKit 工程：库在 `vendor/shellkit/`，随工程走，不改全局环境�
 - 组合复用：`use_toolbox <NAME> [BASE]` 只 source 对方 `lib/bootstrap.sh`。
 - 多 toolbox 同进程加载时，公开函数/环境变量必须带本仓库前缀：`clickhouse_*` / `CHTB_*`。
 - 凭证不得进入命令行参数、日志、报告、AI 输出；实例配置只存凭证文件引用，不 `source`。
+- 领域查询统一走 `clickhouse_instance_load` + `clickhouse_query`；标识符先校验，--full 输出先脱敏。
 - Bash 3.2：禁 `declare -A` / `local -n` / `mapfile` / `${v^^}` / `[[ -v ]]`；
   空数组写 `${arr[@]+"${arr[@]}"}`；管道中不用 `head` / `grep -q`。
-- 当前 v0.1.0：骨架版，提供公共层、实例配置、info/ping/health 与 related 生态联动。
+- 当前 v0.2.0：骨架底座 + 只读诊断与审计（status/databases/tables/processes/queries/merges/mutations/parts/replicas/disks/users）。
 
 ## 交付前自检
 
@@ -53,6 +55,6 @@ ShellKit 工程：库在 `vendor/shellkit/`，随工程走，不改全局环境�
 
 ## 当前范围
 
-已实现：公共层、实例配置、info/ping/health、clickhouse-client 客户端发现（deps 查找顺序）与连通性探测、related 生态联动、速查/AI/扩展/嵌入。
+已实现：公共层、实例配置、info/ping/health、clickhouse-client 客户端发现与连通性探测、只读深度诊断与审计（11 个领域命令）、related 生态联动、速查/AI/扩展/嵌入。
 
-后续迭代：只读查询与诊断命令、备份恢复、审计与安全能力。
+后续迭代：备份恢复、配额审计与集群变更操作。
