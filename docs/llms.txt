@@ -5,7 +5,7 @@
 ## 入口
 
 - CLI: clickhousetoolbox
-- 版本: 0.5.0（备份恢复与审计版）
+- 版本: 0.5.1（备份恢复、审计与帮助完善版）
 - 官网: https://otoolkit.github.io/toolboxes/
 - 离线使用指南: https://otoolkit.github.io/usage/
 - 离线人工使用: 直接运行 `clickhousetoolbox` 进入交互菜单；--help / doctor / cheat 离线可用，无需联网与 AI
@@ -30,6 +30,7 @@ extend / embed / api
 ## 用法约定
 
 - stdout 只输出数据，日志与进度在 stderr。
+- 单命令帮助：`help <cmd>` / `<cmd> --help` / `<cmd> <action> --help`，输出 usage/desc 并退出 0。
 - 所有领域命令只读，均支持 -i INSTANCE 与 --json。
 - health --json 输出单行合法 JSON；退出码 1 表示有 FAIL 项。
 - 凭证不得进入命令行参数、日志、报告；实例配置只存凭证文件引用。
@@ -42,7 +43,8 @@ extend / embed / api
 
 ## 当前范围
 
-0.5.0 新增：backup（服务端 BACKUP DATABASE TO Disk + manifest；create/list/verify）、restore（RESTORE DATABASE FROM Disk，默认演练；--apply --yes；生产需 --confirm-production）。
+0.5.1 新增：单命令 help <cmd> / <cmd> --help / <cmd> <action> --help。
+0.5.0：backup（服务端 BACKUP DATABASE TO Disk + manifest）、restore（演练/--apply --yes/生产确认）。
 0.4.0：cluster、settings、quotas。
 0.3.0：storage、sync、slowqueries。
 0.2.0：status、databases、tables、processes、queries、merges、mutations、parts、replicas、disks、users。

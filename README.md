@@ -4,7 +4,7 @@
 
 离线可用、可交互、可扩展的 ClickHouse 运维工具箱。
 
-> 当前版本 **0.5.0**（备份恢复与审计版）：在 0.4.0 基础上新增服务端 Disk 备份、清单校验与恢复演练/生产保护。
+> 当前版本 **0.5.1**（备份恢复与审计版）：在 0.5.0 基础上补齐单命令 `help <cmd>` / `<cmd> --help` 交互。
 
 > 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · 人工使用：[离线使用指南](https://otoolkit.github.io/usage/) · 可选 AI：[AI 使用指南](https://otoolkit.github.io/ai-guide/) / [llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
 
@@ -43,6 +43,7 @@
     ./bin/clickhousetoolbox backup create --disk backups --name nightly
     ./bin/clickhousetoolbox backup verify DIR
     ./bin/clickhousetoolbox restore DIR --apply --yes
+    ./bin/clickhousetoolbox help backup
 
     ./bin/clickhousetoolbox health --json
     ./bin/clickhousetoolbox related --json

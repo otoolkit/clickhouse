@@ -38,7 +38,7 @@ ShellKit 工程：库在 `vendor/shellkit/`，随工程走，不改全局环境�
 - 领域查询统一走 `clickhouse_instance_load` + `clickhouse_query`；标识符先校验，--full 输出先脱敏。
 - Bash 3.2：禁 `declare -A` / `local -n` / `mapfile` / `${v^^}` / `[[ -v ]]`；
   空数组写 `${arr[@]+"${arr[@]}"}`；管道中不用 `head` / `grep -q`。
-- 当前 v0.5.0：只读诊断与审计 + 集群/配置/配额 + 备份恢复（backup/restore，服务端 Disk 备份 + manifest）。
+- 当前 v0.5.1：只读诊断与审计 + 集群/配置/配额 + 备份恢复（backup/restore，服务端 Disk 备份 + manifest）。
 
 ## 交付前自检
 

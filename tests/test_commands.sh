@@ -47,6 +47,17 @@ assert_exit_code 2 "$ENTRY" ai nonsense
 out=$("$ENTRY" api 2>/dev/null)
 assert_contains "$out" "API" "api prints API version"
 
+assert_exit_code 0 "$ENTRY" backup --help
+out=$("$ENTRY" help backup 2>/dev/null)
+assert_contains "$out" "Usage: clickhousetoolbox backup" "help backup prints command usage"
+assert_exit_code 0 "$ENTRY" backup create --help
+assert_exit_code 2 "$ENTRY" help no-such-command
+
+mkdir -p "$TEST_TMP_ROOT/embedproj"
+assert_exit_code 0 "$ENTRY" embed to "$TEST_TMP_ROOT/embedproj"
+out=$(bash -c 'set -eu; . "$1/embedproj/vendor/clickhousetoolbox/lib/bootstrap.sh"; declare -F clickhouse_query >/dev/null; printf ok' _ "$TEST_TMP_ROOT" 2>/dev/null)
+assert_eq "ok" "$out" "embed exposes query helper"
+
 out=$("$ENTRY" cheat list 2>/dev/null)
 assert_contains "$out" "query" "cheat list has query topic"
 out=$("$ENTRY" cheat show query 2>/dev/null)
