@@ -89,7 +89,7 @@ case "$sql" in
     printf 'analytics\torders\t4\t5000000\t1073741824\n'
     ;;
   *replica_name*)
-    printf 'analytics\torders\treplica1\t0\t0\t0\t0\t0\t0\t0\t2\t2\n'
+    printf 'analytics\torders\treplica1\t0\t0\t0\t0\t0\t0\t2\t2\n'
     ;;
   *"FROM system.replicas"*)
     printf 'analytics\torders\t0\t0\t0\t2\t2\n'
@@ -182,8 +182,9 @@ assert_exit_code 2 "$ENTRY" storage 'bad;name'
 
 out=$("$ENTRY" sync --json 2>/dev/null)
 assert_contains "$out" '"replica_name":"replica1"' "sync replica name"
-assert_contains "$out" '"relative_delay":"0"' "sync relative delay"
+assert_contains "$out" '"absolute_delay":"0"' "sync absolute delay"
 assert_contains "$out" '"total_replicas":"2"' "sync total replicas"
+assert_not_contains "$out" 'relative_delay' "sync must not query removed relative_delay"
 
 out=$("$ENTRY" slowqueries --json 2>/dev/null)
 assert_contains "$out" '"duration_ms":"2000"' "slowqueries duration"

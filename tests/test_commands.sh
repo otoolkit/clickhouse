@@ -15,6 +15,14 @@ mkdir -p "$BIN_DIR"
 cat >"$BIN_DIR/clickhouse-client" <<'SH'
 #!/usr/bin/env bash
 printf 'ARGS=%s\n' "$*" >>"${MOCK_LOG:?}"
+cfg=""; prev=""
+for a in "$@"; do
+  [ "$prev" = "--config-file" ] && cfg="$a"
+  prev="$a"
+done
+if [ -n "$cfg" ] && [ -r "$cfg" ] && grep -q '<password>TOPSECRET_TOKEN</password>' "$cfg" 2>/dev/null; then
+  printf 'CFG_PW=1\n' >>"${MOCK_LOG:?}"
+fi
 case " $* " in
   *" --version "*)
     printf 'ClickHouse client version 25.8.1\n'
@@ -73,7 +81,7 @@ out=$("$ENTRY" instance list 2>/dev/null)
 assert_contains "$out" "demo" "instance list shows demo"
 out=$("$ENTRY" instance show demo 2>/dev/null)
 assert_contains "$out" "CHTB_" "instance show prints prefixed keys"
-assert_contains "$out" "CHTB_PORT=8123" "instance add defaults to clickhouse port"
+assert_contains "$out" "CHTB_PORT=9000" "instance add defaults to clickhouse native port"
 assert_exit_code 3 "$ENTRY" instance add demo
 assert_exit_code 0 "$ENTRY" instance validate demo
 assert_exit_code 0 "$ENTRY" instance use demo
@@ -91,7 +99,7 @@ out=$("$ENTRY" ping -i demo 2>/dev/null)
 assert_exit_code 0 "$ENTRY" ping -i demo
 log=$(cat "$MOCK_LOG")
 assert_contains "$log" "--host 127.0.0.1" "ping passes host"
-assert_contains "$log" "--port 8123" "ping passes port"
+assert_contains "$log" "--port 9000" "ping passes port"
 assert_contains "$log" "--query SELECT 1" "ping runs SELECT 1"
 assert_exit_code 4 env MOCK_PING_FAIL=1 "$ENTRY" ping -i demo
 assert_exit_code 3 "$ENTRY" ping -i no-such-instance
@@ -105,6 +113,8 @@ assert_exit_code 0 "$ENTRY" ping -i prod
 log=$(cat "$MOCK_LOG")
 assert_contains "$log" "--user app" "ping passes user"
 assert_contains "$log" "--database analytics" "ping passes database"
+assert_contains "$log" "--config-file" "ping passes credential via config file"
+assert_contains "$log" "CFG_PW=1" "ping config file carries credential"
 assert_not_contains "$log" "TOPSECRET_TOKEN" "ping never puts credential content in args"
 assert_exit_code 0 "$ENTRY" instance add badcred --host 127.0.0.1 --credential-file "$TEST_TMP_ROOT/missing.cred"
 # 配置允许写入，ping 时才发现凭证不可读

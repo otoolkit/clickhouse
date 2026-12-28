@@ -4,7 +4,7 @@
 
 离线可用、可交互、可扩展的 ClickHouse 运维工具箱。
 
-> 当前版本 **0.5.1**（备份恢复与审计版）：在 0.5.0 基础上补齐单命令 `help <cmd>` / `<cmd> --help` 交互。
+> 当前版本 **0.5.2**（备份恢复与审计版）：在 0.5.0 基础上补齐单命令 `help <cmd>` / `<cmd> --help` 交互。
 
 > 统一官网：[OToolkit 工具箱矩阵](https://otoolkit.github.io/toolboxes/) · 人工使用：[离线使用指南](https://otoolkit.github.io/usage/) · 可选 AI：[AI 使用指南](https://otoolkit.github.io/ai-guide/) / [llms.txt](https://otoolkit.github.io/llms.txt) · 所属组织：[OToolkit](https://github.com/otoolkit)
 
@@ -91,7 +91,7 @@
 
 - 当前版本领域能力以只读查询为主，备份/恢复需显式参数与生产确认；连接通过客户端，超时由 `CHTB_QUERY_TIMEOUT` 控制。
 - 客户端默认 `clickhouse-client`；查找顺序：`$OTOOLKIT_DEPS_DIR/bin` → `$HOME/deps/bin` → `CHTB_DEPS_DIR/bin` → `PATH`。
-- 凭证不进入命令行参数、日志或报告；实例配置仅保存凭证文件引用，执行前检查凭证文件可读性。
+- 凭证不进入命令行参数、日志或报告；实例配置仅保存凭证文件引用，执行前检查凭证文件可读性。凭证文件首行（忽略空行/注释）作为密码，通过 600 临时 XML 配置传给 `clickhouse-client`，命令结束即删除。
 - 库名做字符校验；`processes` / `queries` / `slowqueries` / `mutations` 默认不输出 SQL/命令，`--full` 输出前脱敏 password/token/secret。
 - 备份依赖服务端已配置 Disk（`CHTB_BACKUP_DISK`，默认 `backups`），manifest 记录 database/disk/name；恢复默认演练，生产实例需 `--confirm-production`。
 - `--json` 输出为单行合法 JSON；stdout 只输出数据，日志走 stderr。
@@ -114,13 +114,15 @@
     CHTB_ENGINE=clickhouse
     CHTB_ENV=production
     CHTB_HOST=10.10.20.11
-    CHTB_PORT=8123
+    CHTB_PORT=9000
     CHTB_USER=clickhouse_monitor
     CHTB_DATABASE=analytics
     CHTB_CREDENTIAL_FILE=/etc/clickhousetoolbox/credentials/clickhouse
     CHTB_TLS_MODE=prefer
 
 配置文件只保存凭证文件引用，不在命令行传明文口令。
+
+`CHTB_PORT` 默认 **9000**（`clickhouse-client` 原生协议端口）；8123 是 HTTP 接口端口，不能用于 `clickhouse-client`。需要 HTTP 查询时请显式确认客户端协议。
 
 ## 工程结构
 

@@ -40,8 +40,8 @@ cheat_show() {
   case "$__topic" in
     query)
       cat <<'EOF'
-clickhouse-client --host 127.0.0.1 --port 8123 --query "SELECT 1"
-clickhouse-client --host 127.0.0.1 --port 8123 --query "SELECT version()"
+clickhouse-client --host 127.0.0.1 --port 9000 --query "SELECT 1"
+clickhouse-client --host 127.0.0.1 --port 9000 --query "SELECT version()"
 SHOW DATABASES
 SHOW TABLES FROM default
 SELECT count() FROM system.tables

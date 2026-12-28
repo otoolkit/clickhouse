@@ -53,7 +53,7 @@ ai_recipes() {
 # task	command	note
 一屏概况	clickhousetoolbox info	只读；输出当前实例与客户端信息
 健康巡检	clickhousetoolbox health all --json	退出码 1=有 FAIL 项；stdout 单行 JSON
-注册实例	clickhousetoolbox instance add prod-clickhouse --host 10.0.0.31 --port 8123	文件写入 ~/.clickhousetoolbox/instances
+注册实例	clickhousetoolbox instance add prod-clickhouse --host 10.0.0.31 --port 9000	文件写入 ~/.clickhousetoolbox/instances
 连通性探测	clickhousetoolbox ping -i prod-clickhouse	缺少客户端或实例返回 3
 实例校验	clickhousetoolbox instance validate prod-clickhouse	检查必填字段与端口
 实例状态	clickhousetoolbox status --json	版本、运行时长、活动查询与副本数

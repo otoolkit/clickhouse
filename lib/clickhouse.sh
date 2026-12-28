@@ -634,21 +634,24 @@ clickhouse_ping_instance() {
   __f=$(clickhouse_instance_file "$__n") || { log_error "实例名非法: $__n"; return "$SK_USAGE"; }
   [ -r "$__f" ] || { log_error "实例不存在: $__n"; return "$SK_PRECOND"; }
   __h=$(clickhouse_profile_get "$__f" CHTB_HOST "127.0.0.1")
-  __p=$(clickhouse_profile_get "$__f" CHTB_PORT "8123")
+  __p=$(clickhouse_profile_get "$__f" CHTB_PORT "9000")
   __u=$(clickhouse_profile_get "$__f" CHTB_USER "")
   __db=$(clickhouse_profile_get "$__f" CHTB_DATABASE "")
   __cred=$(clickhouse_profile_get "$__f" CHTB_CREDENTIAL_FILE "")
   __b=$(clickhouse_client_bin)
   os_has_cmd "$__b" || { log_error "缺少客户端: $__b"; return "$SK_PRECOND"; }
-  if [ -n "$__cred" ] && [ ! -r "$__cred" ]; then log_error "凭证文件不可读: $__cred"; return "$SK_PRECOND"; fi
+  local __cfg=""
+  __cfg=$(CHTB_I_CRED="$__cred" clickhouse_make_client_config) || return $?
   local -a __a=()
   __a[${#__a[@]}]="--host"; __a[${#__a[@]}]="$__h"
   __a[${#__a[@]}]="--port"; __a[${#__a[@]}]="$__p"
   __a[${#__a[@]}]="--query"; __a[${#__a[@]}]="SELECT 1"
   [ -n "$__u" ] && { __a[${#__a[@]}]="--user"; __a[${#__a[@]}]="$__u"; }
   [ -n "$__db" ] && { __a[${#__a[@]}]="--database"; __a[${#__a[@]}]="$__db"; }
+  if [ -n "$__cfg" ]; then __a[${#__a[@]}]="--config-file"; __a[${#__a[@]}]="$__cfg"; fi
   __rc=0
   run_timeout "${CHTB_CONNECT_TIMEOUT:-5}" "$__b" ${__a[@]+"${__a[@]}"} </dev/null >/dev/null 2>&1 || __rc=$?
+  [ -n "$__cfg" ] && rm -f "$__cfg"
   if [ "$__rc" -eq 0 ]; then log_ok "ClickHouse 连接正常: $__n"; return 0; fi
   log_error "ClickHouse 连接失败: ${__n}（rc=${__rc}）"
   return "$SK_NET"

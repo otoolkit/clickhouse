@@ -70,7 +70,7 @@ _chtb_inst_add() {
   local __v_engine="clickhouse"
   local __v_env="${__inst_env:-}"
   local __v_host="${__inst_host:-127.0.0.1}"
-  local __v_port="${__inst_port:-8123}"
+  local __v_port="${__inst_port:-9000}"
   local __v_user="${__inst_user:-}"
   local __v_database="${__inst_database:-}"
   local __v_credential_file="${__inst_credential_file:-}"

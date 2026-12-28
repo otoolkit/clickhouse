@@ -11,9 +11,7 @@ cmd_status() {
   app_conf_load || return $?
   clickhouse_instance_load "$__inst" || return $?
   __out=$(clickhouse_query "SELECT version(), uptime(), currentUser(), currentDatabase(), (SELECT count() FROM system.processes), (SELECT count() FROM system.replicas)") || return $?
-  IFS=$'\t' read -r __ver __up __user __db __active __reps <<EOF
-$__out
-EOF
+  IFS=$'\037' read -r __ver __up __user __db __active __reps < <(printf '%s\n' "$__out" | tr $'\t' $'\037')
   if [ "$__json" = "1" ]; then
     printf '{"instance":"%s","version":"%s","uptime_seconds":%s,"user":"%s","database":"%s","active_queries":%s,"replicas":%s}\n' \
       "$(clickhouse_json_escape "$CHTB_I_NAME")" "$(clickhouse_json_escape "$__ver")" "${__up:-0}" \
